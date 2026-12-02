@@ -1,6 +1,6 @@
 {
   "name": "@getlurk/web",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "type": "module",
   "description": "Lurk web analytics for the browser: page views and custom events, sent to a relay on the site's own domain",
   "license": "Apache-2.0",
@@ -35,7 +35,7 @@
   ],
   "sideEffects": [
     "./dist/lurk.js",
-    "./src/tag.ts"
+    "./dist/auto.js"
   ],
   "engines": {
     "node": ">=20"

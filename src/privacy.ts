@@ -7,7 +7,7 @@
 const OPT_OUT_KEY = "lurk_optout";
 
 /**
- * Deletes the relay's visitor id cookie `lurk_vid`, path `/` (plan decisions 2 and 3): the host-only one, then one set with a
+ * Deletes the relay's visitor id cookie `lurk_vid`, path `/`: the host-only one, then one set with a
  * `Domain` of the page's host or any parent of it (`www.shop.example`, then `shop.example`; never the last label), since the relay
  * may name a parent domain (`cookieDomain`) the page does not know. A browser ignores a write for a domain it would refuse (a public
  * suffix such as `co.uk`, an address), so the extra writes change nothing else.

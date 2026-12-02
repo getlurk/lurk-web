@@ -480,7 +480,7 @@ describe("the consent answer", () => {
 });
 
 /**
- * A body made while consenting and sent again after the visitor withdrew, signed out or opted out (slice 5b, from the 5a review).
+ * A body made while consenting and sent again after the visitor withdrew, signed out or opted out.
  * Core calls the queue's `reset()` on a changed answer and on `lurk.reset()`, and `stop(true)` on an opt-out. Failure modes: a retry
  * still says `consent: true`, so the relay sets a new cookie after the withdrawal deleted it (the retries last about a minute); a body
  * made before consent gains the field on a retry (pre-consent hits joined to an id); the answer to a consenting body that was on the
@@ -668,7 +668,7 @@ describe("reset", () => {
 /**
  * Hosted collection: a site key, and Lurk's own host instead of a relay. Failure modes: a sender that still says `application/json`
  * (the browser then asks first with a preflight on every page, and `sendBeacon` cannot ask at all, so the hits of a closing page are
- * lost); the key missing from a later, a retried or a beaconed body (the door refuses it); `consent` or a visitor id sent (the door
+ * lost); the key missing from a later, a retried or a beaconed body (the collector refuses it); `consent` or a visitor id sent (the collector
  * refuses the body: hosted collection is anonymous); credentials sent to Lurk's host; a relay body that changes because the option
  * exists.
  */

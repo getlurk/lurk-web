@@ -260,8 +260,8 @@ describe("a route change", () => {
 
 /**
  * What the script writes to delete the relay's cookie on `shop.example`: host-only, then with the page's host as `Domain` (the relay
- * may name a parent domain, slice 5b). Never `domain=example`: a browser takes no cookie for a top-level domain. happy-dom ignores
- * `max-age=0`, so the tests read the writes, not the jar; the browser spec (`e2e/identified.spec.ts`) proves the deletes.
+ * may name a parent domain). Never `domain=example`: a browser takes no cookie for a top-level domain. happy-dom ignores
+ * `max-age=0`, so the tests read the writes, not the jar; browser tests verify that the cookies are deleted.
  */
 const DELETE = ["lurk_vid=;max-age=0;path=/", "lurk_vid=;max-age=0;path=/;domain=shop.example"];
 let writes: string[] = [];

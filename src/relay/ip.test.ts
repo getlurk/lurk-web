@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { isIp, visitorIp } from "./ip.ts";
 
 /**
- * The relay's own address check, which must agree with what Lurk accepts (`node:net`'s `isIP`, `canonicalWebIp` in Lurk's web module)
+ * The relay's own address check, which must agree with what Lurk accepts (IP address syntax validated by the server)
  * without importing `node:net`, so it runs in Workers. Failure modes: a value Lurk
  * refuses is forwarded (a Lurk call wasted, 400 anyway), or a real address is refused (the visitor is never counted); a port, a zone
  * or a list slips through as one address.
@@ -48,7 +48,7 @@ const CASES = [
 ];
 
 describe("isIp", () => {
-  // Lurk's own rule (`canonicalWebIp`): `node:net` without a zone, at most 45 characters.
+  // The server's address rule: `node:net` without a zone, at most 45 characters.
   const lurkTakes = (value: string) =>
     isIP(value) !== 0 && !value.includes("%") && value.length <= 45;
 

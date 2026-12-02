@@ -4,7 +4,7 @@ import { createQueue } from "./queue.ts";
 import { answer, fakeRelay } from "./test-support/relay.ts";
 import type { WireHit } from "./wire.ts";
 
-// Section 13.4: stub responses independently of the door's CORS implementation.
+// Stub responses independently of the collector's CORS implementation.
 const hit = (name: string) => makeHit(name, "/", undefined, 255) as WireHit;
 const tick = () => vi.advanceTimersByTimeAsync(0);
 const queue = (hosted = true) =>
@@ -23,7 +23,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("hosted answers (section 13.4)", () => {
+describe("hosted answers", () => {
   it("200 ready starts a visit and continues; a non-ready first answer goes quiet", async () => {
     const door = fakeRelay(answer("ready"), answer("ready"));
     const q = queue();

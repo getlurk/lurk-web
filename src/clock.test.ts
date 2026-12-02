@@ -5,9 +5,9 @@ import { answer, fakeRelay } from "./test-support/relay.ts";
 import type { WireHit } from "./wire.ts";
 
 /**
- * The script's side of Lurk's clock window (wrap-up item 12 (c)). Lurk keeps a hit whose `occurred_at` is at most 12 hours before and
+ * The script's side of Lurk's clock window. Lurk keeps a hit whose `occurred_at` is at most 12 hours before and
  * at most 5 minutes after its own clock when the request arrives; a stamp up to 5 minutes ahead is counted at the receipt
- * time, not at the stamp (Lurk's own `validateFreshWebHitTime`, tested with Lurk's own hit-time tests, which cannot be imported here). The window is Lurk's; the script's part is to send
+ * time, not at the stamp. The server enforces that window; the script sends
  * the browser's own clock, to the millisecond, as taken when the hit happened, and the same on every retry. Failure modes: a stamp
  * Lurk cannot read (a refused hit); a clock "corrected" by the script, which would hide a browser that is outside the window; a
  * stamp taken at send time, which moves a hit that waited (or is retried) later in time and across midnight; a retry that restamps.

@@ -9,7 +9,7 @@ import { relayCookieDays, relayIdentifyCookieHeaderBytes } from "../limits.ts";
 
 const VISITOR_COOKIE = "lurk_vid";
 
-/** A visitor id as Lurk takes it (`identity-codec.ts`), written the way `crypto.randomUUID` writes one: lower case. */
+/** A visitor id as Lurk takes it, written the way `crypto.randomUUID` writes one: lower case. */
 const VISITOR_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 /** A parent domain the brand may name: two labels or more, letters, digits and hyphens; a top-level domain alone is refused. */

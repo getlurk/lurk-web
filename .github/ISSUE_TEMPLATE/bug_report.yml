@@ -8,14 +8,14 @@ body:
     id: version
     attributes:
       label: SDK version
-      placeholder: "1.4.0"
+      placeholder: "x.y.z"
     validations:
       required: true
   - type: input
     id: runtime
     attributes:
       label: Runtime
-      placeholder: "Node 24, Python 3.12, Cloudflare Workers, ..."
+      placeholder: "Node 24, Chrome, Firefox, Cloudflare Workers, ..."
     validations:
       required: true
   - type: textarea

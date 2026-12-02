@@ -2,7 +2,7 @@
 
 Web analytics for your own site: page views and custom events from the browser, sent to a small relay on your own domain, which adds what only a server knows and passes the batch to Lurk. No cookie, no visitor id, nothing on the device except a visitor's own opt-out.
 
-**Status: not released.** `@getlurk/web` is not on npm yet, and `web.collect`, the Lurk operation the relay calls, is not switched on in production. This README describes the package as it is built. The commands below work once the first version is published.
+Web analytics is not yet available. Lurk does not accept web analytics in production. The package includes the browser script and server relay helpers.
 
 ```bash
 npm install @getlurk/web
@@ -32,8 +32,8 @@ The tag reads its own `data-` attributes and calls `lurk.init`. No inline code i
 | Attribute | Default | What it does |
 | --- | --- | --- |
 | `data-site` | none | The site's id. Required: without it nothing starts. |
-| `data-endpoint` | `/api/lurk` | Where the relay lives. With `data-key`, Lurk's collector: `https://in.getlurk.com/w`. |
-| `data-key` | none | The site key, for hosted collection without a relay (see "Hosted collection"). |
+| `data-endpoint` | `/api/lurk` | Where the relay lives. Hosted collection is coming soon. |
+| `data-key` | none | The site key for hosted collection without a relay (coming soon). |
 | `data-page-views` | automatic | `manual` leaves every page view to `lurk.page()`. |
 | `data-outbound-links` | `false` | `true` sends `outbound_link` on a click to another host. |
 | `data-file-downloads` | `false` | `true` sends `file_download` on a click to a known file type. |
@@ -43,40 +43,16 @@ The tag reads its own `data-` attributes and calls `lurk.init`. No inline code i
 
 `data-outbound-links` and `data-file-downloads` make the tag add a second file, `auto.js`, next to itself (see "Your own copy of the files").
 
-## Hosted collection
+## Hosted collection (coming soon)
 
-**Not switched on yet.** Lurk's hosted collector is built but not available in any environment. This section describes how it will work.
+Hosted collection is coming soon and is not available yet. The [relay instructions](#the-relay) describe how to prepare your integration.
 
-With hosted collection, the visitor's browser sends hits straight to Lurk. You add one script tag and run nothing yourself.
+When available, hosted collection will send hits directly to Lurk with a public site key. It will accept hits only from the site's allowed origins, will use no cookie and will not link a visitor to a member.
 
-Use a relay when you can. A relay runs on your own domain, so fewer requests are blocked, and your project key stays on your server.
+Hosted collection will be limited to 600 requests a minute for each site and 1,200 for the project, counted apart from a relay's, and to 300 a minute from one address.
 
-Allowing `in.getlurk.com` in `connect-src` allows every Lurk project, including an attacker's collector. Pages with payment or login forms should use the relay with `connect-src 'self'`. If you cannot run a relay, serve your own copy of both script files (below); self-hosting the files alone does not make a hosted collection endpoint first-party. Do not load this script through a tag manager's custom HTML: that can drop SRI and gives container editors control of the tag.
+The shipped script implements hosted response handling when a site key is configured. If the browser cannot read an answer on the ordinary fetch/retry path, the script sends the same body again once, after 5 seconds, then drops it. After two bodies in a row end this way, it stops for the page load. Any readable answer resets that count. Page-hide beacons and their one-shot fetch fallback do not update this count or process refusals.
 
-```html
-<script async src="https://in.getlurk.com/w/0.1.3/lurk.js" integrity="sha384-G/uT6AcDNa+JGSZ+sTBrn29vID37/GeISPBDe9XTu3MjElHH15LY0p5CYgvqmBCi" crossorigin="anonymous"
-  data-site="SITE_ID" data-key="SITE_KEY" data-endpoint="https://in.getlurk.com/w"></script>
-```
-
-- `data-key` is the site's site key (`lurk_wk_...`). This key is public. It can only add visits to this site. It cannot read anything.
-- `data-endpoint` must be the collector's full address, `https://in.getlurk.com/w`. The script posts to `/w/collect` there.
-- Hits are accepted only from the site's allowed origins. Any other origin is refused, and nothing is counted.
-- A file under a version never changes, so the tag can pin it with `integrity`, the SHA-384 hash of that version's `lurk.js`. `crossorigin="anonymous"` lets the browser check it. A new version reaches your site only when you change the tag. The script loads `auto.js` from the same version's folder with that file's own hash, so the browser checks it too and runs no other file under that name.
-- The script sends the same body as to a relay, with the key added, as `text/plain`, so the browser sends it without asking first (no preflight request). Lurk sets no cookie and reads none.
-- Hosted collection counts visits without cookies. It cannot link a visitor to a member. `lurk.consent(true)` changes nothing here: no visitor id is kept.
-- A browser that reports Global Privacy Control or Do Not Track sends nothing at all. A readable 204 also stops the script for that page load, covering a privacy header the browser did not report to the script.
-- A readable refusal of the key (403), or an oversized body (413), stops requests for the page load. A malformed body (400) is dropped and later hits can still be sent.
-- If the browser cannot read an answer on the ordinary fetch/retry path (a blocked request or a network failure), the script sends the same body again once, after 5 seconds, then drops it. After two bodies in a row end this way, it stops for the page load. Any readable answer resets that count. Nothing is saved for the next page load.
-- Page-hide beacons and their one-shot fetch fallback do not update this count or process refusals, even a readable 403. Hiding the page does not cancel an outstanding retry backoff; a bounded retry can run while hidden or after the page resumes.
-- A readable 429 retries at most three times using `Retry-After`, capped at 60 seconds; a readable 503 retries after 1, 5 and 30 seconds. Then the body is dropped and later hits can still be sent.
-- Lurk reads the visitor's address, user agent and country from the request itself. The page sends none of them.
-- Hosted collection is limited to 600 requests a minute for each site and 1,200 for the project, counted apart from a relay's, and to 300 a minute from one address.
-
-With a content security policy, allow Lurk's host for the script and for its requests:
-
-```text
-script-src https://in.getlurk.com/w/0.1.3/; connect-src https://in.getlurk.com
-```
 
 ## Install with a bundler
 
@@ -108,8 +84,8 @@ Every call is safe at any time: before `init`, twice, on the server, or for a vi
 | Option | Default | What it does |
 | --- | --- | --- |
 | `site` | none | The site's id. Required. |
-| `endpoint` | `"/api/lurk"` | Where the relay lives. With `key`, Lurk's collector: `"https://in.getlurk.com/w"`. |
-| `key` | none | The site key, for hosted collection without a relay (see "Hosted collection"). |
+| `endpoint` | `"/api/lurk"` | Where the relay lives. Hosted collection is coming soon. |
+| `key` | none | The site key for hosted collection without a relay (coming soon). |
 | `pageViews` | `"auto"` | `"auto"` sends a page view at `init` and on every change of the path (it wraps `history.pushState` and `replaceState` and listens for `popstate`). `"manual"` leaves it to `lurk.page()`. A change of only the query or the hash sends nothing. A hash-based router must use `"manual"`. |
 | `captureReferrer` | `true` | Set to `false` when starting after a client-side navigation to omit the document referrer. Campaign tags and click IDs still come from the current URL. |
 | `outboundLinks` | `false` | Send `outbound_link` with the property `host` on a click on a link to another host. |
@@ -308,6 +284,7 @@ The script drops a hit that Lurk would refuse whole (each is printed with `debug
 - When the page is hidden or closed, waiting hits go out with `sendBeacon`, falling back to `fetch` with `keepalive`. Nobody reads that answer.
 - A batch never crosses midnight UTC. The first request after it again holds one hit.
 - To a relay, a request that gets no answer, 429 or 503 is sent again after 1, 5 and 30 seconds, at most 3 times (up to 60 seconds when the relay sends `Retry-After`), with the same hit ids, so a stored hit is counted once. Then it is dropped.
+- A readable 429 retries at most three times using `Retry-After`, capped at 60 seconds; a readable 503 retries after 1, 5 and 30 seconds.
 - If the first hit is not answered `ready` (the site is off, the origin is not allowed, a bot, `page_view` not declared), the script stays quiet until the next page load. If a later batch is deferred, it starts a new visit with the oldest waiting hit and halves its batch size for the rest of the page load. After 4 deferred batches in one page load it goes quiet.
 
 Limits of the script:
@@ -323,7 +300,7 @@ Limits of the script:
 
 **Counts are a lower bound.** A beacon's answer cannot be read, and the browser lets beacons and keepalive requests together hold only 64 KiB. Hits held back by that budget go out on the next 5-second timer once the counted bytes expire, so hits still held back when the page closes are lost. Nothing is written to storage, so a hit never outlives its page. The browser's own clock sets `occurred_at`: a clock more than 12 hours slow or 5 minutes fast loses its hits.
 
-One project key is limited to 600 `web.collect` requests a minute (1,200 for the project), counted in each API process, and every page load is at least one request. A busy site can reach it, and hits are then dropped after the retries.
+One project key is limited to 600 `web.collect` requests a minute (1,200 for the project), and every page load is at least one request. A busy site can reach it, and hits are then dropped after the retries.
 
 ## Privacy
 
