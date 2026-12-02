@@ -1,0 +1,72 @@
+{
+  "name": "@getlurk/web",
+  "version": "0.1.5",
+  "type": "module",
+  "description": "Lurk web analytics for the browser: page views and custom events, sent to a relay on the site's own domain",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./relay": {
+      "types": "./dist/relay.d.ts",
+      "default": "./dist/relay.js"
+    },
+    "./next": {
+      "types": "./dist/next.d.ts",
+      "default": "./dist/next.js"
+    },
+    "./express": {
+      "types": "./dist/express.d.ts",
+      "default": "./dist/express.js"
+    },
+    "./workers": {
+      "types": "./dist/workers.d.ts",
+      "default": "./dist/workers.js"
+    },
+    "./lurk.js": "./dist/lurk.js",
+    "./auto.js": "./dist/auto.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./dist/lurk.js",
+    "./src/tag.ts"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getlurk/lurk-web.git"
+  },
+  "homepage": "https://github.com/getlurk/lurk-web#readme",
+  "bugs": {
+    "url": "https://github.com/getlurk/lurk-web/issues"
+  },
+  "scripts": {
+    "build": "tsdown && tsdown -c tsdown.relay.config.ts",
+    "typecheck": "tsc -p .",
+    "test": "vitest run && node scripts/size.ts && node scripts/relay-build.ts && node scripts/publish-check.ts"
+  },
+  "packageManager": "pnpm@12.10.1",
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "publint": "0.3.25",
+    "@types/node": "^24.0.0",
+    "happy-dom": "^21.0.4",
+    "tsdown": "^0.23.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3",
+    "@typescript/typescript6": "^6.0.2"
+  }
+}
